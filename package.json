@@ -1,7 +1,7 @@
 {
   "name": "hospital",
   "version": "1.0.0",
-  "description": "Backend API for Kishori Global Hospital"
+  "description": "Backend API for Kishori Global Hospital",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -25,6 +25,7 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
     "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
@@ -39,7 +40,6 @@
     "node": ">=22"
   },
   "overrides": {
-    "minimatch": "11.0.9",
-    "express-mysql-session": {}
+    "minimatch": "11.0.9"
   }
 }
