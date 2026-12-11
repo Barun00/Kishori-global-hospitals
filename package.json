@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check public-routes.js && node --check routes/admin-routes.js && node --check admin.js && node --check script.js"
   },
   "repository": {
     "type": "git",

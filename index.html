@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+<style>.footer-admin-link{margin-top:14px;text-align:center;font-size:12px;opacity:.72}.footer-admin-link a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>
 </head>
 
 <body>
@@ -48,7 +49,7 @@
     <div class="container nav-flex">
 
       <a href="#home" class="logo" aria-label="Kishori Global Hospital Home">
-        <img src="logo.png" alt="Kishori Global Hospital Logo">
+        <img src="/assets/kgh-mark.svg" alt="Kishori Global Hospital Logo">
         <span>
           KISHORI GLOBAL
           <small>Caring for Life</small>
@@ -141,8 +142,9 @@
     <div class="hero-image">
       <img
         class="hero-poster"
-        src="kishori-hospital-poster.jpeg"
+        src="/assets/clinical-team.svg"
         alt="Kishori Global Hospital — Caring for You"
+        data-kgh-fallback="hero"
         fetchpriority="high">
     </div>
 
@@ -206,8 +208,9 @@
         <div class="about-flex reveal">
           <div class="about-image-wrap">
             <img
-              src="https://images.unsplash.com/photo-1586776802477-3680284edb4e?q=80&w=1000"
+              src="/assets/hospital-care.svg"
               alt="Hospital healthcare environment"
+              data-kgh-fallback="about"
               loading="lazy">
             <div class="about-image-caption">
               <i class="fa-solid fa-heart-pulse"></i>
@@ -930,8 +933,8 @@
             <summary>How do I book an appointment?</summary>
             <p>
               Call the official reception number or submit the website's
-              appointment request form demonstration. Contact the hospital
-              directly to confirm availability and booking.
+              appointment request form. Contact the hospital directly to
+              confirm availability and booking.
             </p>
           </details>
 
@@ -1159,10 +1162,9 @@
                 aria-live="polite"></p>
 
               <p class="form-disclaimer">
-                Demonstration form only; messages are not transmitted or
-                stored by the hospital. Do not submit private medical records
-                or sensitive clinical information through this form.
-                For urgent assistance, contact emergency services.
+                Your enquiry will be submitted to the hospital team for review. Do not
+                submit private medical records or sensitive clinical information
+                through this form. For urgent assistance, contact emergency services.
               </p>
 
             </form>
@@ -1272,7 +1274,7 @@
 
       <div class="footer-brand">
         <a href="#home" class="logo footer-logo">
-          <img src="logo.png" alt="Kishori Global Hospital Logo" loading="lazy">
+          <img src="/assets/kgh-mark.svg" alt="Kishori Global Hospital Logo" loading="lazy">
           <span>
             KISHORI GLOBAL
             <small>Caring for Life</small>
@@ -1373,7 +1375,8 @@
         </a>
       </div>
     </div>
-  </footer>
+    <div class="footer-admin-link"><a href="/admin.html" rel="nofollow">Admin Login</a></div>
+</footer>
 
 
   <!-- MOBILE EMERGENCY CONTACT -->
@@ -1384,10 +1387,8 @@
 
 
   <!-- JAVASCRIPT -->
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="script.js"></script>
-<script src="premium-intro.js"></script>
+ <script src="script.js"></script>
+  <script src="/premium-intro.js" defer></script>
 
 </body>
 </html>

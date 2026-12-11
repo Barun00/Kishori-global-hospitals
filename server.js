@@ -1,6 +1,7 @@
 
 require("dotenv").config();
 const adminRoutes = require("./routes/admin-routes");
+const publicRoutes = require("./public-routes");
 const express = require("express");
 const helmet = require("helmet");
 const session = require("express-session");
@@ -12,6 +13,9 @@ const { z } = require("zod");
 const pool = require("./db");
 
 const app = express();
+
+const path = require("node:path");
+
 const PORT = Number(process.env.PORT) || 5000;
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
@@ -24,7 +28,21 @@ if (IS_PRODUCTION) {
 }
 
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "data:"],
+      imgSrc: ["'self'", "data:", "blob:", "https:"],
+      connectSrc: ["'self'"],
+      frameSrc: ["'self'", "https://www.google.com", "https://maps.google.com"],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: IS_PRODUCTION ? [] : null
+    }
+  }
+}));
 app.use(express.json({ limit: "20kb" }));
 app.use(express.urlencoded({ extended: true, limit: "20kb" }));
 
@@ -62,6 +80,37 @@ app.use(
   })
 );
 app.use("/api/admin", adminRoutes);
+app.use("/api/public", publicRoutes);
+
+// Serve only the known public assets; do not expose project files or .env.
+const frontendFiles = new Set([
+  "admin.html", "admin.js", "index.html", "script.js", "style.css", "premium-intro.js",
+  "premium-intro.js", "logo.png", "logo-mark.png", "kishori-hospital-poster.jpeg"
+]);
+
+const publicAssetFiles = new Set([
+  "kgh-mark.svg",
+  "clinical-team.svg",
+  "hospital-care.svg",
+  "doctor-placeholder.svg"
+]);
+
+app.get("/assets/:file", (req, res, next) => {
+  const file = req.params.file;
+  if (!publicAssetFiles.has(file)) return next();
+  res.sendFile(path.join(__dirname, "assets", file), error => {
+    if (error && !res.headersSent) next(error);
+  });
+});
+
+app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get("/:file", (req, res, next) => {
+  const file = req.params.file;
+  if (!frontendFiles.has(file)) return next();
+  res.sendFile(path.join(__dirname, file), error => {
+    if (error && !res.headersSent) next(error);
+  });
+});
 // Login rate limit
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

@@ -140,6 +140,11 @@
           <button class="kadmin-tab" data-tab="messages" type="button">
             <i class="fa-solid fa-inbox"></i> Contact Enquiries
           </button>
+          <button class="kadmin-tab" data-tab="content" type="button">Website Content</button>
+          <button class="kadmin-tab" data-tab="schedules" type="button">Doctor Schedules</button>
+          <button class="kadmin-tab" data-tab="admins" type="button">Administrators</button>
+          <button class="kadmin-tab" data-tab="settings" type="button">Settings</button>
+          <button class="kadmin-tab" data-tab="audit" type="button">Audit Log</button>
         </div>
 
         <p id="dashboardStatus" class="kadmin-message" role="status"></p>
@@ -202,6 +207,77 @@
           </div>
         </section>
 
+        <!-- WEBSITE CONTENT -->
+        <section id="contentPanel" hidden>
+          <h2 style="color:#0F2D4D;font-size:19px;margin-bottom:12px">Website Content Management</h2>
+          <div class="kadmin-field"><label for="contentResource">Content type</label>
+            <select id="contentResource">
+              <option value="departments">Departments</option><option value="doctors">Doctors</option>
+              <option value="facilities">Facilities</option><option value="articles">Health Articles</option>
+              <option value="careers">Career Openings</option>
+            </select>
+          </div>
+          <form id="contentForm" class="kadmin-card" style="background:#F8FBFC">
+            <h3 id="contentFormTitle">Add record</h3><div id="contentFields"></div>
+            <div class="kadmin-actions"><button class="kadmin-button" type="submit">Save Record</button>
+              <button class="kadmin-button secondary" id="contentCancel" type="button">Clear</button></div>
+            <p id="contentFormStatus" class="kadmin-message" role="status"></p>
+          </form>
+          <div class="kadmin-actions" style="margin:16px 0"><button class="kadmin-button secondary" id="contentReload" type="button">Reload Records</button></div>
+          <div class="kadmin-table-wrap"><table><thead><tr><th>Record</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
+            <tbody id="contentTable"><tr><td colspan="4">Choose a content type.</td></tr></tbody></table></div>
+        </section>
+
+        <!-- DOCTOR SCHEDULES -->
+        <section id="schedulesPanel" hidden>
+          <h2 style="color:#0F2D4D;font-size:19px;margin-bottom:12px">Doctor Schedules and Leave</h2>
+          <div class="kadmin-field"><label for="scheduleDoctor">Doctor</label><select id="scheduleDoctor"><option value="">Select doctor</option></select></div>
+          <form id="scheduleForm" class="kadmin-card" style="background:#F8FBFC">
+            <h3>Add weekly schedule</h3><div class="kadmin-field"><label>Day of week</label><select name="day_of_week" required>
+              <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></div>
+            <div class="kadmin-field"><label>Start time</label><input name="start_time" type="time" required></div>
+            <div class="kadmin-field"><label>End time</label><input name="end_time" type="time" required></div>
+            <div class="kadmin-field"><label>Slot duration (minutes)</label><input name="slot_duration_minutes" type="number" min="1" max="1440" value="15" required></div>
+            <button class="kadmin-button" type="submit">Add Schedule</button>
+          </form>
+          <div class="kadmin-table-wrap"><table><thead><tr><th>Day</th><th>Time</th><th>Slot</th><th>Action</th></tr></thead><tbody id="scheduleTable"></tbody></table></div>
+          <form id="leaveForm" class="kadmin-card" style="background:#F8FBFC">
+            <h3>Add doctor leave</h3><div class="kadmin-field"><label>Start date</label><input name="start_date" type="date" required></div>
+            <div class="kadmin-field"><label>End date</label><input name="end_date" type="date" required></div>
+            <div class="kadmin-field"><label>Reason</label><input name="reason" maxlength="255"></div>
+            <button class="kadmin-button" type="submit">Add Leave</button>
+          </form>
+          <div class="kadmin-table-wrap"><table><thead><tr><th>Leave dates</th><th>Reason</th><th>Action</th></tr></thead><tbody id="leaveTable"></tbody></table></div>
+        </section>
+
+        <!-- ADMINISTRATORS -->
+        <section id="adminsPanel" hidden>
+          <h2 style="color:#0F2D4D;font-size:19px;margin-bottom:12px">Administrator Accounts</h2>
+          <form id="adminCreateForm" class="kadmin-card" style="background:#F8FBFC">
+            <h3>Create administrator</h3>
+            <div class="kadmin-field"><label>Full name</label><input name="full_name" minlength="2" maxlength="150" required></div>
+            <div class="kadmin-field"><label>Email</label><input name="email" type="email" maxlength="190" required></div>
+            <div class="kadmin-field"><label>Temporary password (12+ characters)</label><input name="password" type="password" minlength="12" maxlength="200" required></div>
+            <div class="kadmin-field"><label>Role</label><select name="role_id" id="newAdminRole" required></select></div>
+            <button class="kadmin-button" type="submit">Create Account</button><p id="adminFormStatus" class="kadmin-message" role="status"></p>
+          </form>
+          <div class="kadmin-table-wrap"><table><thead><tr><th>Name / Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Action</th></tr></thead><tbody id="adminsTable"></tbody></table></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settingsPanel" hidden>
+          <h2 style="color:#0F2D4D;font-size:19px;margin-bottom:12px">Website Settings</h2>
+          <p class="kadmin-muted">Edit public key/value settings as JSON. Never store passwords, API keys or session secrets here.</p>
+          <form id="settingsForm"><div class="kadmin-field"><label for="settingsJson">Settings JSON</label><textarea id="settingsJson" rows="14" spellcheck="false">{}</textarea></div>
+            <button class="kadmin-button" type="submit">Save Settings</button><p id="settingsStatus" class="kadmin-message" role="status"></p></form>
+        </section>
+
+        <!-- AUDIT -->
+        <section id="auditPanel" hidden>
+          <h2 style="color:#0F2D4D;font-size:19px;margin-bottom:12px">Administrative Audit Log</h2>
+          <div class="kadmin-table-wrap"><table><thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody id="auditTable"></tbody></table></div>
+        </section>
+
       </div>
 
       <p class="kadmin-muted">
@@ -213,8 +289,8 @@
   </main>
 
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
+  
+  
   <script src="admin.js"></script>
 
 </body>

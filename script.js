@@ -1,13 +1,11 @@
 /* ============================================================
    KISHORI GLOBAL HOSPITAL
-   Website interactions + Supabase appointment/contact forms
+   Website interactions + Node/MySQL appointment/contact forms
    Preserves existing homepage behaviour and layout.
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
-
-  const db = window.kghSupabase;
 
 
   // ----------------------------------------------------------
@@ -244,19 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function showBackendUnavailable(element, formType) {
-    if (!db) {
-      showFormMessage(
-        element,
-        `${formType} service is not connected. Please contact the hospital directly.`,
-        "error"
-      );
 
-      return true;
-    }
-
-    return false;
-  }
 
 
   // ----------------------------------------------------------
@@ -273,21 +259,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   // ----------------------------------------------------------
-  // 7. APPOINTMENT FORM -> SUPABASE
+  // 7. APPOINTMENT FORM -> NODE / MYSQL API
   // ----------------------------------------------------------
 
-  const appointmentForm = document.getElementById(
-    "appointmentForm"
-  );
-
-  const appointmentMessage = document.getElementById(
-    "appointmentMessage"
-  );
+  const appointmentForm = document.getElementById("appointmentForm");
+  const appointmentMessage = document.getElementById("appointmentMessage");
 
   if (appointmentForm && appointmentMessage) {
     appointmentForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-
       showFormMessage(appointmentMessage, "");
 
       if (!appointmentForm.checkValidity()) {
@@ -295,113 +275,44 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const patientName = document
-        .getElementById("patientName")
-        .value.trim();
-
-      const patientPhone = document
-        .getElementById("patientPhone")
-        .value.trim();
-
-      const department = document
-        .getElementById("appointmentDepartment")
-        .value;
-
+      const phone = document.getElementById("patientPhone").value.trim();
       const preferredDate = appointmentDate.value;
-
-      const preferredTime = document
-        .getElementById("appointmentTime")
-        ?.value || "";
-
-      const preferredDoctor = document
-        .getElementById("doctorName")
-        .value.trim();
-
-      const visitReason = document
-        .getElementById("visitReason")
-        .value.trim();
-
-      if (!isValidPhone(patientPhone)) {
-        showFormMessage(
-          appointmentMessage,
-          "Please enter a valid phone number containing 10 to 15 digits.",
-          "error"
-        );
-
+      if (!isValidPhone(phone)) {
+        showFormMessage(appointmentMessage, "Please enter a valid phone number containing 10 to 15 digits.", "error");
         document.getElementById("patientPhone").focus();
         return;
       }
-
       if (preferredDate < getLocalDateString()) {
-        showFormMessage(
-          appointmentMessage,
-          "Please select today or a future appointment date.",
-          "error"
-        );
-
+        showFormMessage(appointmentMessage, "Please select today or a future appointment date.", "error");
         appointmentDate.focus();
         return;
       }
 
-      if (showBackendUnavailable(
-        appointmentMessage,
-        "Online appointment"
-      )) {
-        return;
-      }
-
       setFormBusy(appointmentForm, true);
-
       try {
-        const { error } = await db
-          .from("appointments")
-          .insert({
-            patient_name: patientName,
-            phone: patientPhone,
-            department: department,
-            preferred_doctor: preferredDoctor,
+        const response = await fetch("/api/public/appointments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            patient_name: document.getElementById("patientName").value.trim(),
+            phone,
+            department: document.getElementById("appointmentDepartment").value,
+            preferred_doctor: document.getElementById("doctorName").value.trim() || null,
             preferred_date: preferredDate,
-            preferred_time: preferredTime,
-            visit_reason: visitReason,
-            consent: true
-          });
-
-        if (error) {
-          console.error(
-            "Appointment submission failed:",
-            error.code || "UNKNOWN_ERROR"
-          );
-
-          showFormMessage(
-            appointmentMessage,
-            "We could not save your appointment request. Please call reception at +91 7077772231.",
-            "error"
-          );
-
-          return;
-        }
+            preferred_time: document.getElementById("appointmentTime")?.value || "Flexible",
+            visit_reason: document.getElementById("visitReason").value.trim() || null,
+            consent: document.getElementById("appointmentConsent").checked
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.message || "Appointment request could not be submitted.");
 
         appointmentForm.reset();
-
-        if (appointmentDate) {
-          appointmentDate.min = getLocalDateString();
-        }
-
-        showFormMessage(
-          appointmentMessage,
-          "Your appointment request has been received. It is not yet a confirmed booking. Please contact reception to confirm availability.",
-          "success"
-        );
-
+        appointmentDate.min = getLocalDateString();
+        showFormMessage(appointmentMessage, result.message || "Your appointment request has been received. It is not yet a confirmed booking.", "success");
       } catch (error) {
-        console.error("Appointment service unavailable.");
-
-        showFormMessage(
-          appointmentMessage,
-          "The booking service is temporarily unavailable. Please call the hospital.",
-          "error"
-        );
-
+        showFormMessage(appointmentMessage, error.message || "The booking service is temporarily unavailable. Please call the hospital.", "error");
       } finally {
         setFormBusy(appointmentForm, false);
       }
@@ -410,19 +321,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   // ----------------------------------------------------------
-  // 8. CONTACT FORM -> SUPABASE
+  // 8. CONTACT FORM -> NODE / MYSQL API
   // ----------------------------------------------------------
 
   const contactForm = document.getElementById("contactForm");
-
-  const contactMessageStatus = document.getElementById(
-    "contactMessageStatus"
-  );
+  const contactMessageStatus = document.getElementById("contactMessageStatus");
 
   if (contactForm && contactMessageStatus) {
     contactForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-
       showFormMessage(contactMessageStatus, "");
 
       if (!contactForm.checkValidity()) {
@@ -430,90 +337,35 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const name = document
-        .getElementById("contactName")
-        .value.trim();
-
-      const phone = document
-        .getElementById("contactPhone")
-        .value.trim();
-
-      const email = document
-        .getElementById("contactEmail")
-        .value.trim();
-
-      const category = document
-        .getElementById("enquiryCategory")
-        .value;
-
-      const messageText = document
-        .getElementById("contactMessage")
-        .value.trim();
-
+      const phone = document.getElementById("contactPhone").value.trim();
       if (!isValidPhone(phone)) {
-        showFormMessage(
-          contactMessageStatus,
-          "Please enter a valid phone number containing 10 to 15 digits.",
-          "error"
-        );
-
+        showFormMessage(contactMessageStatus, "Please enter a valid phone number containing 10 to 15 digits.", "error");
         document.getElementById("contactPhone").focus();
         return;
       }
 
-      if (showBackendUnavailable(
-        contactMessageStatus,
-        "Online enquiry"
-      )) {
-        return;
-      }
-
       setFormBusy(contactForm, true);
-
       try {
-        const { error } = await db
-          .from("contact_messages")
-          .insert({
-            name: name,
-            phone: phone,
-            email: email,
-            category: category,
-            message: messageText,
-            consent: true
-          });
-
-        if (error) {
-          console.error(
-            "Contact submission failed:",
-            error.code || "UNKNOWN_ERROR"
-          );
-
-          showFormMessage(
-            contactMessageStatus,
-            "We could not save your enquiry. Please email kishoriglobalhospitals@gmail.com or contact reception.",
-            "error"
-          );
-
-          return;
-        }
+        const response = await fetch("/api/public/enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            name: document.getElementById("contactName").value.trim(),
+            phone,
+            email: document.getElementById("contactEmail").value.trim(),
+            category: document.getElementById("enquiryCategory").value,
+            message: document.getElementById("contactMessage").value.trim(),
+            consent: document.getElementById("contactConsent").checked
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.message || "Enquiry could not be submitted.");
 
         contactForm.reset();
-
-        showFormMessage(
-          contactMessageStatus,
-          "Your enquiry has been received for authorised hospital staff to review.",
-          "success"
-        );
-
+        showFormMessage(contactMessageStatus, result.message || "Your enquiry has been received.", "success");
       } catch (error) {
-        console.error("Contact service unavailable.");
-
-        showFormMessage(
-          contactMessageStatus,
-          "The enquiry service is temporarily unavailable. Please contact the hospital by phone or email.",
-          "error"
-        );
-
+        showFormMessage(contactMessageStatus, error.message || "The enquiry service is temporarily unavailable. Please contact the hospital directly.", "error");
       } finally {
         setFormBusy(contactForm, false);
       }
@@ -522,40 +374,224 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   // ----------------------------------------------------------
-  // 9. FAQ ACCESSIBILITY
+  // 9. PUBLISHED WEBSITE CONTENT -> NODE / MYSQL API
   // ----------------------------------------------------------
 
-  document.querySelectorAll(".faq-item").forEach((item) => {
-    const summary = item.querySelector("summary");
-
-    if (summary) {
-      summary.setAttribute(
-        "aria-label",
-        summary.textContent.trim()
-      );
-    }
-  });
-
-
-  // ----------------------------------------------------------
-  // 10. EXTERNAL LINK SAFETY
-  // ----------------------------------------------------------
-
-  document.querySelectorAll('a[target="_blank"]').forEach((link) => {
-    link.setAttribute("rel", "noopener noreferrer");
-  });
-
-
-  // ----------------------------------------------------------
-  // 11. CONFIGURATION STATUS
-  // ----------------------------------------------------------
-
-  if (!db) {
-    console.warn(
-      "KGH: Supabase client unavailable. Check script order and supabase-config.js."
-    );
-  } else {
-    console.info("KGH: Website interactions initialized.");
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[c]);
   }
+
+  function setupHomepageImageShowcases(doctors, facilities) {
+    const hero = document.querySelector(".hero-image");
+    const about = document.querySelector(".about-image-wrap");
+
+    const photoDoctors = doctors.filter(item => item.photo_url && /^https?:\/\//i.test(item.photo_url));
+    const photoFacilities = facilities.filter(item => item.image_url && /^https?:\/\//i.test(item.image_url));
+
+    function attachShowcase(container, items, config) {
+      if (!container) return;
+      const image = container.querySelector("img");
+      if (!image) return;
+
+      container.classList.add("kgh-showcase-frame");
+      let panel = container.querySelector(".kgh-showcase-caption");
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.className = "kgh-showcase-caption";
+        panel.setAttribute("aria-live", "polite");
+        container.appendChild(panel);
+      }
+
+      const fallback = config.fallbackText;
+      if (!items.length) {
+        // Keep the bundled, branded illustration visible until real approved
+        // photos are published from the admin dashboard.
+        image.hidden = false;
+        image.classList.add("kgh-showcase-image");
+        panel.innerHTML = `<span class="kgh-showcase-kicker">${escapeHTML(config.kicker)}</span>
+          <strong>${escapeHTML(fallback)}</strong>
+          <small>Publish approved photos in Admin → Website Content → ${escapeHTML(config.adminType)} to replace this preview image.</small>`;
+        container.classList.add("kgh-showcase-empty");
+        return;
+      }
+
+      let active = 0;
+      const render = () => {
+        const item = items[active];
+        const title = item.full_name || item.title || "Kishori Global Hospital";
+        const subtitle = item.specialty || item.department_name || item.description || item.qualifications || config.defaultSubtitle;
+        image.hidden = false;
+        image.alt = `${title} — ${config.altSuffix}`;
+        image.classList.add("kgh-showcase-image");
+        image.style.opacity = "0.25";
+        image.src = item.photo_url || item.image_url;
+        panel.innerHTML = `<span class="kgh-showcase-kicker">${escapeHTML(config.kicker)}</span>
+          <strong>${escapeHTML(title)}</strong>
+          <small>${escapeHTML(String(subtitle || "").slice(0, 180))}</small>`;
+        image.onload = () => {
+          container.classList.remove("kgh-showcase-empty");
+          image.style.opacity = "1";
+        };
+        image.onerror = () => {
+          image.hidden = true;
+          container.classList.add("kgh-showcase-empty");
+          panel.innerHTML = `<span class="kgh-showcase-kicker">${escapeHTML(config.kicker)}</span>
+            <strong>${escapeHTML(title)}</strong>
+            <small>Image unavailable. Update the photo in Admin.</small>`;
+        };
+      };
+      render();
+      if (items.length > 1) {
+        window.setInterval(() => {
+          active = (active + 1) % items.length;
+          render();
+        }, 6500);
+      }
+    }
+
+    attachShowcase(hero, photoDoctors, {
+      kicker: "MEET OUR SPECIALISTS",
+      fallbackText: "Your hospital's featured care team",
+      adminType: "Doctors",
+      defaultSubtitle: "Experienced care, centred around you.",
+      altSuffix: "featured doctor"
+    });
+    attachShowcase(about, photoFacilities, {
+      kicker: "INSIDE KISHORI GLOBAL",
+      fallbackText: "Hospital facilities and care environment",
+      adminType: "Facilities",
+      defaultSubtitle: "Facilities and services at Kishori Global Hospital.",
+      altSuffix: "hospital facility"
+    });
+  }
+
+  // Subtle image parallax only; no forced full-page snapping or layout changes.
+  function bindShowcaseScrollMotion() {
+    const frames = document.querySelectorAll(".kgh-showcase-frame");
+    if (!frames.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let scheduled = false;
+    const update = () => {
+      const viewport = window.innerHeight || 1;
+      frames.forEach(frame => {
+        const rect = frame.getBoundingClientRect();
+        const progress = (rect.top + rect.height / 2 - viewport / 2) / viewport;
+        const image = frame.querySelector(".kgh-showcase-image");
+        if (image) image.style.transform = `scale(1.045) translateY(${Math.max(-10, Math.min(10, progress * -7))}px)`;
+      });
+      scheduled = false;
+    };
+    window.addEventListener("scroll", () => {
+      if (!scheduled) {
+        scheduled = true;
+        window.requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    update();
+  }
+
+  async function loadPublishedContent() {
+    // Load each public content feed independently: a failure in (for example)
+    // careers must not prevent the hero/about showcases or appointment list loading.
+    const endpoints = [
+      ["departments", "/api/public/departments"],
+      ["doctors", "/api/public/doctors"],
+      ["facilities", "/api/public/facilities"],
+      ["articles", "/api/public/articles"],
+      ["careers", "/api/public/careers"]
+    ];
+    const results = await Promise.allSettled(endpoints.map(async ([, url]) => {
+      const response = await fetch(url, { credentials: "same-origin" });
+      if (!response.ok) throw new Error(`Content request failed (${response.status})`);
+      return response.json();
+    }));
+    const content = {};
+    endpoints.forEach(([key], index) => {
+      content[key] = results[index].status === "fulfilled" && results[index].value?.success
+        ? results[index].value.data
+        : (key === "settings" ? {} : []);
+    });
+    const { departments = [], doctors = [], facilities = [], articles = [], careers = [] } = content;
+
+    // Homepage image showcases use only records explicitly published in Admin.
+    // Existing page layout remains intact; the two current image slots are enhanced in place.
+    setupHomepageImageShowcases(doctors, facilities);
+    bindShowcaseScrollMotion();
+
+      if (departments.length) {
+        const select = document.getElementById("appointmentDepartment");
+        if (select) {
+          const previous = select.value;
+          select.innerHTML = '<option value="">Select department</option>' + departments.map(d =>
+            `<option value="${escapeHTML(d.name)}">${escapeHTML(d.name)}</option>`
+          ).join("") + '<option value="Other">Other / Not sure</option>';
+          if ([...select.options].some(o => o.value === previous)) select.value = previous;
+        }
+        const serviceGrid = document.querySelector("#services .grid-3");
+        if (serviceGrid) serviceGrid.innerHTML = departments.map(d => {
+          const icon = /^[a-z0-9- ]{1,80}$/i.test(d.icon || "") ? d.icon : "fa-stethoscope";
+          return `<article class="card"><div class="service-icon"><i class="fa-solid ${escapeHTML(icon)}"></i></div><h3>${escapeHTML(d.name)}</h3><p>${escapeHTML(d.description || "Contact the hospital to confirm current availability and consultation details.")}</p><a href="#appointment" class="text-link">Request Appointment <i class="fa-solid fa-arrow-right"></i></a></article>`;
+        }).join("");
+      }
+
+      if (doctors.length) {
+        const section = document.querySelector("#doctors .container");
+        if (section) {
+          let grid = section.querySelector(".doctor-dynamic-grid");
+          if (!grid) { grid = document.createElement("div"); grid.className = "doctor-dynamic-grid"; section.appendChild(grid); }
+          grid.innerHTML = doctors.map(d => `<article class="doctor-dynamic-card">
+            ${d.photo_url ? `<img src="${escapeHTML(d.photo_url)}" alt="${escapeHTML(d.full_name)}" loading="lazy">` : ""}
+            <h3>${escapeHTML(d.full_name)}</h3><p><strong>${escapeHTML(d.specialty || "Consultant")}</strong></p>
+            ${d.department_name ? `<p>${escapeHTML(d.department_name)}</p>` : ""}
+            ${d.qualifications ? `<p>${escapeHTML(d.qualifications)}</p>` : ""}
+            ${d.bio ? `<p>${escapeHTML(d.bio)}</p>` : ""}
+            ${d.consultation_schedule ? `<p>${escapeHTML(d.consultation_schedule)}</p>` : ""}
+            <a href="#appointment" class="text-link">Request Appointment</a></article>`).join("");
+        }
+      }
+
+      if (facilities.length) {
+        const grid = document.querySelector("#facilities .facility-grid");
+        if (grid) {
+          grid.insertAdjacentHTML("beforeend", facilities.map(f => `<article class="facility-card">
+            ${f.image_url ? `<img src="${escapeHTML(f.image_url)}" alt="${escapeHTML(f.title)}" loading="lazy">` : ""}
+            <div><h3>${escapeHTML(f.title)}</h3><p>${escapeHTML(f.description || "Contact the hospital for details.")}</p></div></article>`).join(""));
+        }
+      }
+
+      if (articles.length) {
+        const placeholder = document.querySelector("#health-articles .article-placeholder");
+        if (placeholder) placeholder.outerHTML = `<div class="published-articles">${articles.map(a => `<article class="published-article"><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.summary || "")}</p>
+          ${a.reviewer_name ? `<p class="kgh-article-review">Medically reviewed by ${escapeHTML(a.reviewer_name)}${a.reviewed_at ? ` · ${escapeHTML(String(a.reviewed_at).slice(0,10))}` : ""}</p>` : ""}
+          ${a.author_name ? `<p class="kgh-article-review">By ${escapeHTML(a.author_name)}</p>` : ""}
+          ${a.body ? `<div class="published-article-body" style="white-space:pre-wrap;line-height:1.8">${escapeHTML(a.body)}</div>` : ""}</article>`).join("")}</div>`;
+      }
+
+      if (careers.length) {
+        const layout = document.querySelector("#careers .careers-layout");
+        if (layout) {
+          let list = layout.querySelector(".published-careers");
+          if (!list) { list = document.createElement("div"); list.className = "published-careers"; layout.appendChild(list); }
+          list.innerHTML = `<h3>Published Vacancies</h3>` + careers.map(j => `<article class="published-job"><h4>${escapeHTML(j.title)}</h4>
+            <p>${escapeHTML([j.department,j.employment_type,j.location].filter(Boolean).join(" · "))}</p>
+            ${j.description ? `<p>${escapeHTML(j.description)}</p>` : ""}
+            ${j.qualifications ? `<p><strong>Qualifications:</strong> ${escapeHTML(j.qualifications)}</p>` : ""}
+            ${j.experience ? `<p><strong>Experience:</strong> ${escapeHTML(j.experience)}</p>` : ""}
+            ${j.application_deadline ? `<p><strong>Apply by:</strong> ${escapeHTML(String(j.application_deadline).slice(0,10))}</p>` : ""}
+            ${j.application_email ? `<a class="text-link" href="mailto:${encodeURIComponent(j.application_email)}?subject=${encodeURIComponent("Application: " + j.title)}">Apply by email</a>` : ""}</article>`).join("");
+        }
+      }
+    // Static fallback content remains visible if an individual feed is temporarily unavailable.
+    const failedFeeds = results.filter(result => result.status === "rejected").length;
+    if (failedFeeds) console.warn(`${failedFeeds} public content feed(s) could not be refreshed.`);
+  }
+
+  loadPublishedContent().catch(() => {
+    // Keep the existing static homepage and form functionality available on API failure.
+    setupHomepageImageShowcases([], []);
+    bindShowcaseScrollMotion();
+    console.warn("Published website content could not be refreshed.");
+  });
 
 });
