@@ -89,6 +89,8 @@ const frontendFiles = new Set([
 ]);
 
 const publicAssetFiles = new Set([
+  "kgh-mark.png",
+  "kgh-wordmark.png",
   "kgh-mark.svg",
   "clinical-team.svg",
   "hospital-care.svg",
