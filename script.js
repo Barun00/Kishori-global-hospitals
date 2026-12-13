@@ -383,6 +383,34 @@ document.addEventListener("DOMContentLoaded", () => {
     })[c]);
   }
 
+  const kghLeadershipDefaults = {
+    "dr. pyarilal tripathy": { photo: "/assets/team/pyarilal-tripathy.webp", designation: "Chairman" },
+    "pyarilal tripathy": { photo: "/assets/team/pyarilal-tripathy.webp", designation: "Chairman" },
+    "dr. nishant debata": { photo: "/assets/team/nishant-debata.webp", designation: "Medical Director" },
+    "nishant debata": { photo: "/assets/team/nishant-debata.webp", designation: "Medical Director" },
+    "mr. sai sumiran tripathy": { photo: "/assets/team/sai-sumiran-tripathy.webp", designation: "Managing Director" },
+    "sai sumiran tripathy": { photo: "/assets/team/sai-sumiran-tripathy.webp", designation: "Managing Director" },
+    "mr. sai tripathy": { photo: "/assets/team/sai-sumiran-tripathy.webp", designation: "Managing Director" },
+    "sai tripathy": { photo: "/assets/team/sai-sumiran-tripathy.webp", designation: "Managing Director" }
+  };
+  const kghLeadershipMessages = {
+    "dr. pyarilal tripathy": "For me, the legacy of Kishori lies in the trust families have placed in us over the years. When a family turns to us again, this time for a parent, a spouse or a child, they are counting on us to care for someone they love. At Kishori Global Hospital, my vision is to honour that trust by bringing dependable specialist care closer to home, so more people across western Odisha can receive the care they need with their families by their side. As we grow, I want us to keep one question in mind: is this the care we would want for our own family?",
+    "pyarilal tripathy": "For me, the legacy of Kishori lies in the trust families have placed in us over the years. When a family turns to us again, this time for a parent, a spouse or a child, they are counting on us to care for someone they love. At Kishori Global Hospital, my vision is to honour that trust by bringing dependable specialist care closer to home, so more people across western Odisha can receive the care they need with their families by their side. As we grow, I want us to keep one question in mind: is this the care we would want for our own family?",
+    "dr. nishant debata": "Every patient deserves to understand what we know, what we are still looking into, and what comes next. When several specialists are involved, our responsibility is to bring their expertise together and explain the next step in words the patient and family can understand. Our commitment is to an uncompromising standard of care for every patient. That is the kind of medical service we want Kishori Global Hospital to be known for in western Odisha. We want every patient to feel heard and to know that the people caring for them understand what matters to them.",
+    "nishant debata": "Every patient deserves to understand what we know, what we are still looking into, and what comes next. When several specialists are involved, our responsibility is to bring their expertise together and explain the next step in words the patient and family can understand. Our commitment is to an uncompromising standard of care for every patient. That is the kind of medical service we want Kishori Global Hospital to be known for in western Odisha. We want every patient to feel heard and to know that the people caring for them understand what matters to them.",
+    "mr. sai sumiran tripathy": "Our ambition for Kishori Global Hospital is to set a gold standard of care in western Odisha that feels like home to the people who walk through our doors. Knowing where to go, finding a comfortable place to wait, and getting an update when expected can make a difficult day a little easier. We pay close attention to the details a family remembers: a nurse who calls you by name, a doctor who gives you time to ask one more question, or a timely update while you wait for someone you love. Our responsibility is to build those everyday courtesies into the way Kishori Global Hospital works, so patients and families can count on them.",
+    "sai sumiran tripathy": "Our ambition for Kishori Global Hospital is to set a gold standard of care in western Odisha that feels like home to the people who walk through our doors. Knowing where to go, finding a comfortable place to wait, and getting an update when expected can make a difficult day a little easier. We pay close attention to the details a family remembers: a nurse who calls you by name, a doctor who gives you time to ask one more question, or a timely update while you wait for someone you love. Our responsibility is to build those everyday courtesies into the way Kishori Global Hospital works, so patients and families can count on them."
+  };
+  const kghDoctorPhotoByName = [
+    { match: /samita kumari pallo|samita pallo/i, photo: "/assets/team/dr-samita-pallo.webp" },
+    { match: /dr\.?\s*ashish|^ashish$/i, photo: "/assets/team/dr-ashish.webp" }
+  ];
+  function kghDoctorPhoto(doctor) {
+    if (doctor.photo_url) return doctor.photo_url;
+    const found = kghDoctorPhotoByName.find(item => item.match.test(doctor.full_name || ""));
+    return found ? found.photo : "/assets/doctor-placeholder.svg";
+  }
+
   function setupHomepageImageShowcases(doctors, facilities) {
     const hero = document.querySelector(".hero-image");
     const about = document.querySelector(".about-image-wrap");
@@ -497,6 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const endpoints = [
       ["departments", "/api/public/departments"],
       ["doctors", "/api/public/doctors"],
+      ["leadership", "/api/public/leadership"],
       ["facilities", "/api/public/facilities"],
       ["articles", "/api/public/articles"],
       ["careers", "/api/public/careers"]
@@ -512,7 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? results[index].value.data
         : (key === "settings" ? {} : []);
     });
-    const { departments = [], doctors = [], facilities = [], articles = [], careers = [] } = content;
+    const { departments = [], doctors = [], leadership = [], facilities = [], articles = [], careers = [] } = content;
 
     // Homepage image showcases use only records explicitly published in Admin.
     // Existing page layout remains intact; the two current image slots are enhanced in place.
@@ -535,20 +564,84 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join("");
       }
 
-      if (doctors.length) {
-        const section = document.querySelector("#doctors .container");
-        if (section) {
-          let grid = section.querySelector(".doctor-dynamic-grid");
-          if (!grid) { grid = document.createElement("div"); grid.className = "doctor-dynamic-grid"; section.appendChild(grid); }
-          grid.innerHTML = doctors.map(d => `<article class="doctor-dynamic-card">
-            ${d.photo_url ? `<img src="${escapeHTML(d.photo_url)}" alt="${escapeHTML(d.full_name)}" loading="lazy">` : ""}
-            <h3>${escapeHTML(d.full_name)}</h3><p><strong>${escapeHTML(d.specialty || "Consultant")}</strong></p>
-            ${d.department_name ? `<p>${escapeHTML(d.department_name)}</p>` : ""}
-            ${d.qualifications ? `<p>${escapeHTML(d.qualifications)}</p>` : ""}
-            ${d.bio ? `<p>${escapeHTML(d.bio)}</p>` : ""}
-            ${d.consultation_schedule ? `<p>${escapeHTML(d.consultation_schedule)}</p>` : ""}
-            <a href="#appointment" class="text-link">Request Appointment</a></article>`).join("");
+      // Leadership: static cards remain visible if the database feed is unavailable.
+      if (leadership.length) {
+        const grid = document.getElementById("leadershipGrid");
+        if (grid) {
+          grid.innerHTML = leadership.map(person => {
+            const fallback = kghLeadershipDefaults[String(person.full_name || "").trim().toLowerCase()] || {};
+            const photo = person.photo_url || fallback.photo || "/assets/doctor-placeholder.svg";
+            return `
+            <article class="kgh-leader-card">
+              <div class="kgh-leader-photo">
+                <img src="${escapeHTML(photo)}" alt="${escapeHTML(person.full_name)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/doctor-placeholder.svg'">
+              </div>
+              <div class="kgh-leader-content">
+                <span class="kgh-leader-role">${escapeHTML(person.designation || fallback.designation || "Hospital Leadership")}</span>
+                <h3>${escapeHTML(person.full_name)}</h3>
+                <p>${escapeHTML(person.message || kghLeadershipMessages[String(person.full_name || "").trim().toLowerCase()] || "")}</p>
+              </div>
+            </article>`;
+          }).join("");
         }
+      }
+
+      // Doctor directory: preserve every published database record and provide search/filter.
+      const doctorGrid = document.getElementById("doctorDirectoryGrid");
+      if (doctorGrid) {
+        const search = document.getElementById("doctorSearch");
+        const departmentFilter = document.getElementById("doctorDepartmentFilter");
+        const departmentsInDoctors = [...new Set(doctors.map(d => d.department_name).filter(Boolean))].sort();
+        if (departmentFilter) {
+          const previous = departmentFilter.value;
+          departmentFilter.innerHTML = `<option value="">All departments</option>` +
+            departmentsInDoctors.map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
+          if (departmentsInDoctors.includes(previous)) departmentFilter.value = previous;
+        }
+        const preferredDoctor = document.getElementById("doctorName");
+        if (preferredDoctor) {
+          const previousDoctor = preferredDoctor.value;
+          preferredDoctor.innerHTML = `<option value="">Any available doctor / Not sure</option>` +
+            doctors.map(d => `<option value="${escapeHTML(d.full_name)}">${escapeHTML(d.full_name)}${d.specialty ? ` — ${escapeHTML(d.specialty)}` : ""}</option>`).join("");
+          if (doctors.some(d => d.full_name === previousDoctor)) preferredDoctor.value = previousDoctor;
+        }
+        const renderDoctors = () => {
+          const term = (search?.value || "").trim().toLowerCase();
+          const selectedDepartment = departmentFilter?.value || "";
+          const visible = doctors.filter(d => {
+            const haystack = [d.full_name, d.specialty, d.qualifications, d.department_name].join(" ").toLowerCase();
+            return (!term || haystack.includes(term)) &&
+              (!selectedDepartment || d.department_name === selectedDepartment);
+          });
+          if (!visible.length) {
+            doctorGrid.innerHTML = `<p class="kgh-directory-empty">${doctors.length ? "No doctors match your search. Try another name or department." : "Doctor profiles will be published here. Please contact reception for current specialist availability."}</p>`;
+            return;
+          }
+          doctorGrid.innerHTML = visible.map(d => {
+            const schedule = d.consultation_schedule || d.weekly_schedule || "";
+            const onLeave = Number(d.is_on_leave_today) === 1 || d.is_on_leave_today === true;
+            return `<article class="doctor-dynamic-card">
+              <img src="${escapeHTML(kghDoctorPhoto(d))}" alt="${escapeHTML(d.full_name)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/doctor-placeholder.svg'">
+              <div class="doctor-dynamic-content">
+                <span class="doctor-availability ${onLeave ? "is-away" : ""}">${onLeave ? "On leave today" : "Profile published"}</span>
+                <h3>${escapeHTML(d.full_name)}</h3>
+                <p class="doctor-specialty">${escapeHTML(d.specialty || "Consultant")}</p>
+                ${d.department_name ? `<p>${escapeHTML(d.department_name)}</p>` : ""}
+                ${d.qualifications ? `<p><strong>Qualifications:</strong> ${escapeHTML(d.qualifications)}</p>` : ""}
+                ${schedule ? `<p><strong>Consultation:</strong> ${escapeHTML(schedule)}</p>` : `<p>Contact reception to confirm consultation timings.</p>`}
+                ${d.bio ? `<p>${escapeHTML(d.bio)}</p>` : ""}
+                <a href="#appointment" class="text-link" data-doctor-name="${escapeHTML(d.full_name)}">Request Appointment <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </article>`;
+          }).join("");
+          doctorGrid.querySelectorAll("[data-doctor-name]").forEach(link => link.addEventListener("click", () => {
+            const doctorInput = document.getElementById("doctorName");
+            if (doctorInput) doctorInput.value = link.dataset.doctorName || "";
+          }));
+        };
+        search?.addEventListener("input", renderDoctors);
+        departmentFilter?.addEventListener("change", renderDoctors);
+        renderDoctors();
       }
 
       if (facilities.length) {

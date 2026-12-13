@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const contentConfig = {
     departments: { label:"Department", fields:[
       ["name","Name","text",true],["slug","Slug","text",true],["description","Description","textarea"],["icon","Icon / CSS class","text"],["is_published","Published","checkbox"],["sort_order","Sort order","number"]], summary:["name","slug"] },
+    leadership: { label:"Leadership profile", fields:[
+      ["full_name","Full name","text",true],["designation","Designation","text",true],["message","Leadership message","textarea"],["photo_url","Photo URL","url"],["is_published","Published","checkbox"],["sort_order","Sort order","number"]], summary:["full_name","designation"] },
     doctors: { label:"Doctor", fields:[
       ["full_name","Full name","text",true],["specialty","Specialty","text"],["department_id","Department UUID","text"],["qualifications","Qualifications","textarea"],["registration_number","Registration number","text"],["bio","Biography","textarea"],["consultation_schedule","Consultation schedule","textarea"],["phone","Phone","text"],["photo_url","Photo URL","url"],["is_published","Published","checkbox"],["sort_order","Sort order","number"]], summary:["full_name","specialty"] },
     facilities: { label:"Facility", fields:[

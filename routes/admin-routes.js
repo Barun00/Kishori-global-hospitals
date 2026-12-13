@@ -378,6 +378,19 @@ const resources = {
     ]
   },
 
+  leadership: {
+    table: "leadership_profiles",
+    permission: "leadership.manage",
+    fields: [
+      "full_name",
+      "designation",
+      "message",
+      "photo_url",
+      "is_published",
+      "sort_order"
+    ]
+  },
+
   doctors: {
     table: "doctors",
     permission: "doctors.manage",
