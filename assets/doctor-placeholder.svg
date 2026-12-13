@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="Doctor profile placeholder">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9f7f8"/><stop offset="1" stop-color="#c9e5eb"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#g)"/>
+<circle cx="240" cy="125" r="66" fill="#b9d4dc"/>
+<path d="M105 360q8-145 135-145t135 145" fill="#fff" stroke="#c0dce4" stroke-width="5"/>
+<path d="M210 225l30 55 30-55" fill="none" stroke="#2697ad" stroke-width="8"/>
+<path d="M240 280v45m-22-23h44" stroke="#2697ad" stroke-width="7" stroke-linecap="round"/>
+<text x="240" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#315b70">PROFILE PHOTO PENDING</text>
+</svg>

@@ -1,0 +1,1 @@
+INSERT INTO admin_users (id, full_name, email, password_hash, role_id, is_active) VALUES ('58704f2b-7d2b-4df7-8bfc-d614afd79a4c', 'ABHIJIT KAR', 'ommabhi554@gmail.com', '$2b$12$eWgcVy0eGICOKZOg3os2UOnAIpRRyNadIxIXu.IW4ICNnymYb0ltS', 1, 1);
