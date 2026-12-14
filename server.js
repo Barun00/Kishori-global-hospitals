@@ -133,7 +133,9 @@ const teamImageFiles = new Set([
   "dr-samita-pallo.webp",
   "nishant-debata.webp",
   "pyarilal-tripathy.webp",
-  "sai-sumiran-tripathy.webp"
+  "sai-sumiran-tripathy.webp",
+  "dr-anshuman.webp",
+  "dr-jyoti-prakash-pashiari.webp"
 ]);
 
 app.get("/assets/team/:file", (req, res, next) => {
