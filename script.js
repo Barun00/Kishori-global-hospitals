@@ -403,7 +403,9 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const kghDoctorPhotoByName = [
     { match: /samita kumari pallo|samita pallo/i, photo: "/assets/team/dr-samita-pallo.webp" },
-    { match: /dr\.?\s*ashish|^ashish$/i, photo: "/assets/team/dr-ashish.webp" }
+    { match: /dr\.?\s*ashish|^ashish$/i, photo: "/assets/team/dr-ashish.webp" },
+    { match: /jyoti prakash pashiari|jyoti pashiari/i, photo: "/assets/team/dr-jyoti-prakash-pashiari.webp" },
+    { match: /dr\.?\s*anshuman|^anshuman$/i, photo: "/assets/team/dr-anshuman.webp" }
   ];
   function kghDoctorPhoto(doctor) {
     const found = kghDoctorPhotoByName.find(
