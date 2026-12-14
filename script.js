@@ -420,7 +420,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const hero = document.querySelector(".hero-image");
     const about = document.querySelector(".about-image-wrap");
 
-    const photoDoctors = doctors.filter(item => item.photo_url && /^https?:\/\//i.test(item.photo_url));
+    const photoDoctors = doctors.filter(item =>
+      kghDoctorPhotoByName.some(entry =>
+        entry.match.test(item.full_name || "")
+      ) || (item.photo_url && /^https?:\/\//i.test(item.photo_url))
+    );
     const photoFacilities = facilities.filter(item => item.image_url && /^https?:\/\//i.test(item.image_url));
 
     function attachShowcase(container, items, config) {
@@ -461,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
         image.classList.add("kgh-showcase-image");
         image.style.opacity = "0.25";
         delete image.dataset.kghFallbackApplied;
-        image.src = item.photo_url || item.image_url;
+        image.src = item.full_name ? kghDoctorPhoto(item) : (item.photo_url || item.image_url);
         panel.innerHTML = `<span class="kgh-showcase-kicker">${escapeHTML(config.kicker)}</span>
           <strong>${escapeHTML(title)}</strong>
           <small>${escapeHTML(String(subtitle || "").slice(0, 180))}</small>`;
