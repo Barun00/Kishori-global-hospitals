@@ -406,9 +406,12 @@ document.addEventListener("DOMContentLoaded", () => {
     { match: /dr\.?\s*ashish|^ashish$/i, photo: "/assets/team/dr-ashish.webp" }
   ];
   function kghDoctorPhoto(doctor) {
-    if (doctor.photo_url) return doctor.photo_url;
-    const found = kghDoctorPhotoByName.find(item => item.match.test(doctor.full_name || ""));
-    return found ? found.photo : "/assets/doctor-placeholder.svg";
+    const found = kghDoctorPhotoByName.find(
+      item => item.match.test(doctor.full_name || "")
+    );
+
+    return found ? found.photo :
+      (doctor.photo_url || "/assets/doctor-placeholder.svg");
   }
 
   function setupHomepageImageShowcases(doctors, facilities) {
@@ -621,7 +624,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const schedule = d.consultation_schedule || d.weekly_schedule || "";
             const onLeave = Number(d.is_on_leave_today) === 1 || d.is_on_leave_today === true;
             return `<article class="doctor-dynamic-card">
-              <img src="${escapeHTML(kghDoctorPhoto(d))}" alt="${escapeHTML(d.full_name)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/doctor-placeholder.svg'">
+              <img src="${escapeHTML(kghDoctorPhoto(d))}" alt="${escapeHTML(d.full_name)}" loading="lazy" data-kgh-doctor-image>
               <div class="doctor-dynamic-content">
                 <span class="doctor-availability ${onLeave ? "is-away" : ""}">${onLeave ? "On leave today" : "Profile published"}</span>
                 <h3>${escapeHTML(d.full_name)}</h3>
@@ -634,6 +637,19 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>
             </article>`;
           }).join("");
+
+          doctorGrid.querySelectorAll("img[data-kgh-doctor-image]").forEach(image => {
+            image.addEventListener("error", () => {
+              if (image.dataset.fallbackApplied === "true") {
+                image.hidden = true;
+                return;
+              }
+
+              image.dataset.fallbackApplied = "true";
+              image.src = "/assets/doctor-placeholder.svg";
+            });
+          });
+
           doctorGrid.querySelectorAll("[data-doctor-name]").forEach(link => link.addEventListener("click", () => {
             const doctorInput = document.getElementById("doctorName");
             if (doctorInput) doctorInput.value = link.dataset.doctorName || "";
