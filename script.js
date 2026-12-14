@@ -427,6 +427,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!container) return;
       const image = container.querySelector("img");
       if (!image) return;
+      const fallbackImage = image.getAttribute("src");
 
       container.classList.add("kgh-showcase-frame");
       let panel = container.querySelector(".kgh-showcase-caption");
@@ -459,6 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
         image.alt = `${title} — ${config.altSuffix}`;
         image.classList.add("kgh-showcase-image");
         image.style.opacity = "0.25";
+        delete image.dataset.kghFallbackApplied;
         image.src = item.photo_url || item.image_url;
         panel.innerHTML = `<span class="kgh-showcase-kicker">${escapeHTML(config.kicker)}</span>
           <strong>${escapeHTML(title)}</strong>
@@ -468,11 +470,22 @@ document.addEventListener("DOMContentLoaded", () => {
           image.style.opacity = "1";
         };
         image.onerror = () => {
+          if (fallbackImage && image.dataset.kghFallbackApplied !== "true") {
+            image.dataset.kghFallbackApplied = "true";
+            image.hidden = false;
+            image.style.opacity = "1";
+            container.classList.add("kgh-showcase-empty");
+            panel.innerHTML = `<span class="kgh-showcase-kicker">${escapeHTML(config.kicker)}</span>
+              <strong>${escapeHTML(fallback)}</strong>
+              <small>Showing the local hospital illustration.</small>`;
+            image.src = fallbackImage;
+            return;
+          }
+
           image.hidden = true;
           container.classList.add("kgh-showcase-empty");
           panel.innerHTML = `<span class="kgh-showcase-kicker">${escapeHTML(config.kicker)}</span>
-            <strong>${escapeHTML(title)}</strong>
-            <small>Image unavailable. Update the photo in Admin.</small>`;
+            <strong>${escapeHTML(fallback)}</strong>`;
         };
       };
       render();
