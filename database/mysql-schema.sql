@@ -145,6 +145,21 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     INDEX idx_contact_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE IF NOT EXISTS leadership_profiles (
+    id CHAR(36) PRIMARY KEY,
+    full_name VARCHAR(180) NOT NULL,
+    designation VARCHAR(180) NOT NULL,
+    message TEXT NULL,
+    photo_url TEXT NULL,
+    is_published BOOLEAN NOT NULL DEFAULT FALSE,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_leadership_name (full_name),
+    INDEX idx_leadership_public (is_published, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS facilities (
     id CHAR(36) PRIMARY KEY,
     title VARCHAR(180) NOT NULL,
@@ -237,6 +252,7 @@ INSERT IGNORE INTO admin_permissions (permission_key, description) VALUES
 ('enquiries.manage', 'Update enquiry status and notes'),
 ('departments.manage', 'Manage departments'),
 ('doctors.manage', 'Manage doctors and profiles'),
+('leadership.manage', 'Manage hospital leadership profiles'),
 ('schedules.manage', 'Manage doctor schedules and leaves'),
 ('facilities.manage', 'Manage hospital facilities'),
 ('articles.manage', 'Manage health articles'),
@@ -262,6 +278,7 @@ WHERE r.role_name = 'content_manager'
     'dashboard.view',
     'departments.manage',
     'doctors.manage',
+    'leadership.manage',
     'schedules.manage',
     'facilities.manage',
     'articles.manage',

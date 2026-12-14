@@ -69,6 +69,27 @@ router.post("/appointments", publicFormLimiter, async (req, res) => {
       return res.status(400).json({ success: false, message: "Please select today or a future date." });
     }
 
+    // Prevent appointment requests for a doctor on an explicitly recorded leave date.
+    if (data.preferred_doctor) {
+      const [doctorRows] = await pool.execute(
+        "SELECT id FROM doctors WHERE is_published = 1 AND LOWER(full_name) = LOWER(?) LIMIT 1",
+        [data.preferred_doctor]
+      );
+      if (doctorRows.length) {
+        const [leaveRows] = await pool.execute(
+          `SELECT id FROM doctor_leaves
+           WHERE doctor_id = ? AND ? BETWEEN start_date AND end_date LIMIT 1`,
+          [doctorRows[0].id, data.preferred_date]
+        );
+        if (leaveRows.length) {
+          return res.status(409).json({
+            success: false,
+            message: "The selected doctor is marked as unavailable on this date. Please choose another date or contact hospital reception."
+          });
+        }
+      }
+    }
+
     await pool.execute(
       `INSERT INTO appointments
        (id, patient_name, phone, department, preferred_doctor, preferred_date,
@@ -118,6 +139,22 @@ router.post("/enquiries", publicFormLimiter, async (req, res) => {
 });
 
 // Public website content: only explicitly published records are exposed.
+// Published leadership profiles for the public website.
+router.get("/leadership", async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT id, full_name, designation, message, photo_url
+       FROM leadership_profiles
+       WHERE is_published = 1
+       ORDER BY sort_order, full_name LIMIT 50`
+    );
+    return res.json({ success: true, data: rows });
+  } catch (error) {
+    console.error("Public leadership query failed:", error.message);
+    return res.status(500).json({ success: false, message: "Leadership information is unavailable." });
+  }
+});
+
 router.get("/departments", async (req, res) => {
   try {
     const [rows] = await pool.execute(
@@ -135,7 +172,22 @@ router.get("/doctors", async (req, res) => {
   try {
     const [rows] = await pool.execute(
       `SELECT d.id, d.full_name, d.specialty, d.qualifications, d.bio,
-              d.consultation_schedule, d.photo_url, dep.name AS department_name
+              d.consultation_schedule, d.photo_url, dep.name AS department_name,
+              (SELECT GROUP_CONCAT(CONCAT(
+                 CASE ds.day_of_week WHEN 1 THEN 'Mon' WHEN 2 THEN 'Tue'
+                   WHEN 3 THEN 'Wed' WHEN 4 THEN 'Thu' WHEN 5 THEN 'Fri'
+                   WHEN 6 THEN 'Sat' ELSE 'Sun' END,
+                 ' ', TIME_FORMAT(ds.start_time, '%h:%i %p'), '–',
+                 TIME_FORMAT(ds.end_time, '%h:%i %p')
+               ) ORDER BY ds.day_of_week, ds.start_time SEPARATOR ' · ')
+               FROM doctor_schedules ds
+               WHERE ds.doctor_id = d.id AND ds.is_available = 1) AS weekly_schedule,
+              EXISTS(
+                SELECT 1 FROM doctor_leaves dl
+                WHERE dl.doctor_id = d.id
+                  AND DATE(UTC_TIMESTAMP() + INTERVAL 330 MINUTE)
+                      BETWEEN dl.start_date AND dl.end_date
+              ) AS is_on_leave_today
        FROM doctors d LEFT JOIN departments dep ON dep.id = d.department_id
        WHERE d.is_published = 1 ORDER BY d.sort_order, d.full_name LIMIT 200`
     );
