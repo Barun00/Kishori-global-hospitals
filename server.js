@@ -132,6 +132,7 @@ const frontendFiles = new Set([
 ]);
 
 const publicAssetFiles = new Set([
+  "favicon.png",
   "kgh-mark.png",
   "kgh-wordmark.png",
   "kgh-mark.svg",
