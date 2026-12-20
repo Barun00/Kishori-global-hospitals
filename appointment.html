@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F2D4D">
+  <meta name="description" content="Request an appointment with Kishori Global Hospital.">
+  <title>Request an Appointment | Kishori Global Hospital</title>
+  <link rel="icon" type="image/png" href="/assets/kgh-mark.png">
+  <link rel="shortcut icon" href="/assets/kgh-mark.png">
+  <link rel="apple-touch-icon" href="/assets/kgh-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <style>.footer-admin-link{margin-top:14px;text-align:center;font-size:12px;opacity:.72}.footer-admin-link a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>
+</head>
+<body id="top">
+<div class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="top-left">
+        <a href="mailto:kishoriglobalhospitals@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          kishoriglobalhospitals@gmail.com
+        </a>
+
+        <a href="tel:+917077772236" class="emergency-link">
+          <i class="fa-solid fa-phone-volume"></i>
+          Emergency Contact: +91 7077772236
+        </a>
+      </div>
+
+      <div class="top-right">
+        <span>
+          <i class="fa-solid fa-location-dot"></i>
+          Sayan, Deogaon, Bargarh, Odisha - 768038
+        </span>
+      </div>
+    </div>
+  </div>
+<header class="navbar">
+    <div class="container nav-flex">
+
+      <a href="/" class="logo" aria-label="Kishori Global Hospital Home">
+        <img src="/assets/kgh-mark.png" alt="Kishori Global Hospital Logo">
+        <span>
+          KISHORI GLOBAL
+          <small>Caring for Life</small>
+        </span>
+      </a>
+
+      <nav id="navMenu" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/services.html">Services</a>
+        <a href="/leadership.html">Leadership</a>
+        <a href="/doctors.html">Doctors</a>
+        <a href="/patients.html">Patients</a>
+        <a href="/contact.html">Contact</a>
+
+        <a href="tel:+917077772236" class="btn-emergency">
+          <i class="fa-solid fa-phone"></i> Emergency
+        </a>
+
+        <a href="/appointment.html" class="btn-appointment">
+          <i class="fa-solid fa-calendar-check"></i> Book Appointment
+        </a>
+      </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menuToggle"
+        aria-label="Open navigation menu"
+        aria-controls="navMenu"
+        aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+    </div>
+  </header>
+<main>
+<section id="appointment" class="section appointment-section">
+      <div class="container appointment-layout">
+
+        <div class="appointment-info reveal">
+          <span class="section-kicker">PLAN YOUR VISIT</span>
+
+          <h2>Request an Appointment</h2>
+
+
+          <div class="appointment-step">
+            <span class="step-number">01</span>
+            <div>
+              <h3>Share Your Details</h3>
+              <p>Enter your contact information and preferred department.</p>
+            </div>
+          </div>
+
+          <div class="appointment-step">
+            <span class="step-number">02</span>
+            <div>
+              <h3>Contact the Hospital</h3>
+              <p>Call reception to check availability and confirmation.</p>
+            </div>
+          </div>
+
+          <div class="appointment-step">
+            <span class="step-number">03</span>
+            <div>
+              <h3>Prepare for Your Visit</h3>
+              <p>Bring relevant reports and prescriptions, if available.</p>
+            </div>
+          </div>
+
+          <div class="appointment-callout">
+            <i class="fa-solid fa-phone-volume"></i>
+            <div>
+              <small>Prefer to call?</small>
+              <a href="tel:+917077772231">+91 7077772231</a>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="appointment-form-wrap reveal">
+
+          <div class="form-heading">
+            <h3>Appointment Request Form</h3>
+            <p>Fields marked with * are required.</p>
+          </div>
+
+          <form id="appointmentForm">
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="patientName">Patient Name *</label>
+                <input
+                  type="text"
+                  id="patientName"
+                  name="patientName"
+                  placeholder="Enter full name"
+                  autocomplete="name"
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="patientPhone">Contact Number *</label>
+                <input
+                  type="tel"
+                  id="patientPhone"
+                  name="patientPhone"
+                  placeholder="Enter phone number"
+                  autocomplete="tel"
+                  minlength="10"
+                  maxlength="15"
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="appointmentDepartment">Preferred Department *</label>
+                <select
+                  id="appointmentDepartment"
+                  name="department"
+                  required>
+                  <option value="">Select department</option>
+                  <option value="Cardiology">Cardiology</option>
+                  <option value="Neurology">Neurology</option>
+                  <option value="Orthopedics">Orthopedics</option>
+                  <option value="Gynecology">Gynecology</option>
+                  <option value="Laboratory">Laboratory enquiry</option>
+                  <option value="Emergency">Emergency enquiry</option>
+                  <option value="Other">Other / Not sure</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="appointmentDate">Preferred Date *</label>
+                <input
+                  type="date"
+                  id="appointmentDate"
+                  name="appointmentDate"
+                  required>
+              </div>
+
+              <div class="form-group">
+                <label for="appointmentTime">Preferred Time</label>
+                <select id="appointmentTime" name="appointmentTime">
+                  <option value="">Select preferred time</option>
+                  <option value="Morning">Morning</option>
+                  <option value="Afternoon">Afternoon</option>
+                  <option value="Evening">Evening</option>
+                  <option value="Flexible">Flexible</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="doctorName">Preferred Doctor</label>
+                <select id="doctorName" name="doctorName">
+                  <option value="">Any available doctor / Not sure</option>
+                </select>
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="visitReason">Brief Reason for Visit</label>
+                <textarea
+                  id="visitReason"
+                  name="visitReason"
+                  rows="3"
+                  maxlength="300"
+                  placeholder="Briefly describe the purpose of your visit. Do not include sensitive medical details."></textarea>
+              </div>
+
+            </div>
+
+            <label class="consent-label">
+              <input type="checkbox" id="appointmentConsent" required>
+              <span>
+                I agree to be contacted about this appointment request. *
+              </span>
+            </label>
+
+            <button type="submit" class="btn-primary form-submit">
+              Submit Request
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <p
+              id="appointmentMessage"
+              class="form-message"
+              role="status"
+              aria-live="polite"></p>
+
+            <p class="form-disclaimer">
+  Your enquiry is submitted for authorised hospital staff to review.
+  Do not submit medical reports or sensitive clinical information.
+  For urgent medical needs, seek immediate assistance.
+</p>
+            </p>
+
+          </form>
+        </div>
+
+      </div>
+    </section>
+</main>
+<footer class="footer">
+    <div class="container footer-grid">
+
+      <div class="footer-brand">
+        <a href="/" class="logo footer-logo">
+          <img src="/assets/kgh-mark.png" alt="Kishori Global Hospital Logo" loading="lazy">
+          <span>
+            KISHORI GLOBAL
+            <small>Caring for Life</small>
+          </span>
+        </a>
+
+        <p>
+          Supporting patients and families through respectful care,
+          clear communication and helpful hospital information.
+        </p>
+
+        <p class="footer-address">
+          <i class="fa-solid fa-location-dot"></i>
+          At- Sayan, P.O. Deogaon, Bargarh,
+          Odisha, India - 768038
+        </p>
+
+        <p>
+          <i class="fa-solid fa-envelope"></i>
+          <a href="mailto:kishoriglobalhospitals@gmail.com">
+            kishoriglobalhospitals@gmail.com
+          </a>
+        </p>
+      </div>
+
+
+      <div class="footer-column">
+        <h3>Quick Links</h3>
+        <a href="/about.html">About Us</a>
+        <a href="/services.html">Departments & Services</a>
+        <a href="/leadership.html">Our Leadership</a>
+        <a href="/doctors.html">Find a Doctor</a>
+        <a href="/appointment.html">Appointments</a>
+        <a href="/patients.html">Patient Information</a>
+        <a href="/facilities.html">Facilities</a>
+      </div>
+
+
+      <div class="footer-column">
+        <h3>Patient Resources</h3>
+        <a href="/health-awareness.html">Health Awareness</a>
+        <a href="/careers.html">Careers</a>
+        <a href="/faq.html">Frequently Asked Questions</a>
+        <a href="/policies.html#privacy-policy">Privacy Policy</a>
+        <a href="/policies.html#terms">Terms & Conditions</a>
+        <a href="/policies.html#medical-disclaimer">Medical Disclaimer</a>
+        <a href="/policies.html#grievance">Grievance Contact</a>
+      </div>
+
+
+      <div class="footer-column footer-contact">
+        <h3>Contact & Appointments</h3>
+
+        <a href="tel:+917077772231">
+          <i class="fa-solid fa-phone"></i>
+          Reception 1: 7077772231
+        </a>
+
+        <a href="tel:+917077772232">
+          <i class="fa-solid fa-phone"></i>
+          Reception 2: 7077772232
+        </a>
+
+        <a href="tel:+917077772236">
+          <i class="fa-solid fa-truck-medical"></i>
+          Emergency Contact: 7077772236
+        </a>
+
+        <a href="tel:+917077772237">
+          <i class="fa-solid fa-flask"></i>
+          Laboratory: 7077772237
+        </a>
+
+        <a href="/appointment.html" class="btn-primary footer-booking">
+          Request Appointment
+        </a>
+
+        <a
+          href="https://www.google.com/maps/search/?api=1&query=Sayan+Bargarh+Odisha+768038"
+          target="_blank"
+          rel="noopener noreferrer">
+          <i class="fa-solid fa-map-location-dot"></i>
+          Get Directions
+        </a>
+      </div>
+
+    </div>
+
+
+    <div class="copyright">
+      <div class="container copyright-inner">
+        <p>
+          &copy; <span id="currentYear">2026</span>
+          Kishori Global Hospital. All rights reserved.
+        </p>
+
+        <a href="#top">Back to Top <i class="fa-solid fa-arrow-up"></i>
+        </a>
+      </div>
+    </div>
+    <div class="footer-admin-link"><a href="/admin.html" rel="nofollow">Admin Login</a></div>
+</footer>
+<!-- MOBILE EMERGENCY CONTACT -->
+  <a href="tel:+917077772236" class="float-emergency">
+    <i class="fa-solid fa-phone"></i>
+    Emergency Contact
+  </a>
+<script src="/script.js"></script>
+
+</body>
+</html>

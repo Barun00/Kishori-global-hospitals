@@ -582,7 +582,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const serviceGrid = document.querySelector("#services .grid-3");
         if (serviceGrid) serviceGrid.innerHTML = departments.map(d => {
           const icon = /^[a-z0-9- ]{1,80}$/i.test(d.icon || "") ? d.icon : "fa-stethoscope";
-          return `<article class="card"><div class="service-icon"><i class="fa-solid ${escapeHTML(icon)}"></i></div><h3>${escapeHTML(d.name)}</h3><p>${escapeHTML(d.description || "Contact the hospital to confirm current availability and consultation details.")}</p><a href="#appointment" class="text-link">Request Appointment <i class="fa-solid fa-arrow-right"></i></a></article>`;
+          return `<article class="card"><div class="service-icon"><i class="fa-solid ${escapeHTML(icon)}"></i></div><h3>${escapeHTML(d.name)}</h3><p>${escapeHTML(d.description || "Contact the hospital to confirm current availability and consultation details.")}</p><a href="/appointment.html" class="text-link">Request Appointment <i class="fa-solid fa-arrow-right"></i></a></article>`;
         }).join("");
       }
 
@@ -625,7 +625,12 @@ document.addEventListener("DOMContentLoaded", () => {
           const previousDoctor = preferredDoctor.value;
           preferredDoctor.innerHTML = `<option value="">Any available doctor / Not sure</option>` +
             doctors.map(d => `<option value="${escapeHTML(d.full_name)}">${escapeHTML(d.full_name)}${d.specialty ? ` — ${escapeHTML(d.specialty)}` : ""}</option>`).join("");
-          if (doctors.some(d => d.full_name === previousDoctor)) preferredDoctor.value = previousDoctor;
+          const requestedDoctor = new URLSearchParams(window.location.search).get("doctor");
+          if (requestedDoctor && doctors.some(d => d.full_name === requestedDoctor)) {
+            preferredDoctor.value = requestedDoctor;
+          } else if (doctors.some(d => d.full_name === previousDoctor)) {
+            preferredDoctor.value = previousDoctor;
+          }
         }
         const renderDoctors = () => {
           const term = (search?.value || "").trim().toLowerCase();
@@ -652,7 +657,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${d.qualifications ? `<p><strong>Qualifications:</strong> ${escapeHTML(d.qualifications)}</p>` : ""}
                 ${schedule ? `<p><strong>Consultation:</strong> ${escapeHTML(schedule)}</p>` : `<p>Contact reception to confirm consultation timings.</p>`}
                 ${d.bio ? `<p>${escapeHTML(d.bio)}</p>` : ""}
-                <a href="#appointment" class="text-link" data-doctor-name="${escapeHTML(d.full_name)}">Request Appointment <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="/appointment.html?doctor=${encodeURIComponent(d.full_name)}" class="text-link" data-doctor-name="${escapeHTML(d.full_name)}">Request Appointment <i class="fa-solid fa-arrow-right"></i></a>
               </div>
             </article>`;
           }).join("");
