@@ -582,7 +582,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const serviceGrid = document.querySelector("#services .grid-3");
         if (serviceGrid) serviceGrid.innerHTML = departments.map(d => {
           const icon = /^[a-z0-9- ]{1,80}$/i.test(d.icon || "") ? d.icon : "fa-stethoscope";
-          return `<article class="card"><div class="service-icon"><i class="fa-solid ${escapeHTML(icon)}"></i></div><h3>${escapeHTML(d.name)}</h3><p>${escapeHTML(d.description || "Contact the hospital to confirm current availability and consultation details.")}</p><a href="/appointment.html" class="text-link">Request Appointment <i class="fa-solid fa-arrow-right"></i></a></article>`;
+          return `<article class="card"><div class="service-icon"><i class="fa-solid ${escapeHTML(icon)}"></i></div><h3>${escapeHTML(d.name)}</h3><p>${escapeHTML(d.description || "Contact the hospital to confirm current availability and consultation details.")}</p><a href="/doctors.html?department=${encodeURIComponent(d.name)}" class="text-link">View Department Doctors <i class="fa-solid fa-arrow-right"></i></a></article>`;
         }).join("");
       }
 
@@ -608,23 +608,54 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // Doctor directory: preserve every published database record and provide search/filter.
+      // Doctor directory: display every published doctor in a department group.
       const doctorGrid = document.getElementById("doctorDirectoryGrid");
       if (doctorGrid) {
         const search = document.getElementById("doctorSearch");
         const departmentFilter = document.getElementById("doctorDepartmentFilter");
-        const departmentsInDoctors = [...new Set(doctors.map(d => d.department_name).filter(Boolean))].sort();
+        const departmentFallbacks = [
+          { match: /samita\s+(?:kumari\s+)?pallo/i, department: "Gynaecology" },
+          { match: /jyoti\s+(?:prakash\s+)?pashiari/i, department: "Orthopaedics" },
+          { match: /\banshuman\b/i, department: "Orthopaedics" },
+          { match: /\bashish\b/i, department: "Oral & Maxillofacial Surgery" }
+        ];
+        const normaliseDepartment = value => String(value || "").toLowerCase()
+          .replace(/orthopedics/g, "orthopaedics")
+          .replace(/gynecology/g, "gynaecology")
+          .replace(/[^a-z0-9]+/g, "");
+        const canonicalDepartment = value => {
+          const normalised = normaliseDepartment(value);
+          if (normalised === "gynaecology") return "Gynaecology";
+          if (normalised === "orthopaedics") return "Orthopaedics";
+          if (normalised === "oralmaxillofacialsurgery") return "Oral & Maxillofacial Surgery";
+          return String(value || "").trim();
+        };
+        const doctorDepartment = doctor => {
+          const assigned = String(doctor.department_name || "").trim();
+          if (assigned) return canonicalDepartment(assigned);
+          const name = String(doctor.full_name || "").trim();
+          const fallback = departmentFallbacks.find(item => item.match.test(name));
+          return fallback ? fallback.department : "Department not assigned";
+        };
+        const departmentsInDoctors = [...new Set(doctors.map(doctorDepartment))]
+          .sort((a, b) => a.localeCompare(b));
+        const requestedDepartment = new URLSearchParams(window.location.search).get("department");
         if (departmentFilter) {
           const previous = departmentFilter.value;
           departmentFilter.innerHTML = `<option value="">All departments</option>` +
             departmentsInDoctors.map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
-          if (departmentsInDoctors.includes(previous)) departmentFilter.value = previous;
+          const requestedMatch = departmentsInDoctors.find(name =>
+            normaliseDepartment(name) === normaliseDepartment(requestedDepartment)
+          );
+          if (requestedMatch) departmentFilter.value = requestedMatch;
+          else if (departmentsInDoctors.includes(previous)) departmentFilter.value = previous;
         }
+
         const preferredDoctor = document.getElementById("doctorName");
         if (preferredDoctor) {
           const previousDoctor = preferredDoctor.value;
           preferredDoctor.innerHTML = `<option value="">Any available doctor / Not sure</option>` +
-            doctors.map(d => `<option value="${escapeHTML(d.full_name)}">${escapeHTML(d.full_name)}${d.specialty ? ` — ${escapeHTML(d.specialty)}` : ""}</option>`).join("");
+            doctors.map(d => `<option value="${escapeHTML(d.full_name)}">${escapeHTML(d.full_name)}${d.specialty ? ` â€” ${escapeHTML(d.specialty)}` : ""}</option>`).join("");
           const requestedDoctor = new URLSearchParams(window.location.search).get("doctor");
           if (requestedDoctor && doctors.some(d => d.full_name === requestedDoctor)) {
             preferredDoctor.value = requestedDoctor;
@@ -632,35 +663,53 @@ document.addEventListener("DOMContentLoaded", () => {
             preferredDoctor.value = previousDoctor;
           }
         }
+
+        const renderDoctorCard = d => {
+          const schedule = d.consultation_schedule || d.weekly_schedule || "";
+          const onLeave = Number(d.is_on_leave_today) === 1 || d.is_on_leave_today === true;
+          return `<article class="doctor-dynamic-card">
+            <img src="${escapeHTML(kghDoctorPhoto(d))}" alt="${escapeHTML(d.full_name)}" loading="lazy" data-kgh-doctor-image>
+            <div class="doctor-dynamic-content">
+              <span class="doctor-availability ${onLeave ? "is-away" : ""}">${onLeave ? "On leave today" : "Profile published"}</span>
+              <h3>${escapeHTML(d.full_name)}</h3>
+              <p class="doctor-specialty">${escapeHTML(d.specialty || "Consultant")}</p>
+              <p>${escapeHTML(doctorDepartment(d))}</p>
+              ${d.qualifications ? `<p><strong>Qualifications:</strong> ${escapeHTML(d.qualifications)}</p>` : ""}
+              ${schedule ? `<p><strong>Consultation:</strong> ${escapeHTML(schedule)}</p>` : `<p>Contact reception to confirm consultation timings.</p>`}
+              ${d.bio ? `<p>${escapeHTML(d.bio)}</p>` : ""}
+              <a href="/?doctor=${encodeURIComponent(d.full_name)}#appointment" class="text-link" data-doctor-name="${escapeHTML(d.full_name)}">Request Appointment <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+          </article>`;
+        };
+
         const renderDoctors = () => {
           const term = (search?.value || "").trim().toLowerCase();
           const selectedDepartment = departmentFilter?.value || "";
           const visible = doctors.filter(d => {
-            const haystack = [d.full_name, d.specialty, d.qualifications, d.department_name].join(" ").toLowerCase();
+            const department = doctorDepartment(d);
+            const haystack = [d.full_name, d.specialty, d.qualifications, department].join(" ").toLowerCase();
             return (!term || haystack.includes(term)) &&
-              (!selectedDepartment || d.department_name === selectedDepartment);
+              (!selectedDepartment || department === selectedDepartment);
           });
           if (!visible.length) {
-            doctorGrid.innerHTML = `<p class="kgh-directory-empty">${doctors.length ? "No doctors match your search. Try another name or department." : "Doctor profiles will be published here. Please contact reception for current specialist availability."}</p>`;
+            doctorGrid.innerHTML = `<p class="kgh-directory-empty">${doctors.length ? "No doctors match this search or department. Try another selection." : "Doctor profiles will be published here. Please contact reception for current specialist availability."}</p>`;
             return;
           }
-          doctorGrid.innerHTML = visible.map(d => {
-            const schedule = d.consultation_schedule || d.weekly_schedule || "";
-            const onLeave = Number(d.is_on_leave_today) === 1 || d.is_on_leave_today === true;
-            return `<article class="doctor-dynamic-card">
-              <img src="${escapeHTML(kghDoctorPhoto(d))}" alt="${escapeHTML(d.full_name)}" loading="lazy" data-kgh-doctor-image>
-              <div class="doctor-dynamic-content">
-                <span class="doctor-availability ${onLeave ? "is-away" : ""}">${onLeave ? "On leave today" : "Profile published"}</span>
-                <h3>${escapeHTML(d.full_name)}</h3>
-                <p class="doctor-specialty">${escapeHTML(d.specialty || "Consultant")}</p>
-                ${d.department_name ? `<p>${escapeHTML(d.department_name)}</p>` : ""}
-                ${d.qualifications ? `<p><strong>Qualifications:</strong> ${escapeHTML(d.qualifications)}</p>` : ""}
-                ${schedule ? `<p><strong>Consultation:</strong> ${escapeHTML(schedule)}</p>` : `<p>Contact reception to confirm consultation timings.</p>`}
-                ${d.bio ? `<p>${escapeHTML(d.bio)}</p>` : ""}
-                <a href="/appointment.html?doctor=${encodeURIComponent(d.full_name)}" class="text-link" data-doctor-name="${escapeHTML(d.full_name)}">Request Appointment <i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </article>`;
-          }).join("");
+
+          const groups = new Map();
+          visible.forEach(doctor => {
+            const department = doctorDepartment(doctor);
+            if (!groups.has(department)) groups.set(department, []);
+            groups.get(department).push(doctor);
+          });
+          doctorGrid.innerHTML = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([department, items]) => `
+            <section class="doctor-department-group" aria-label="${escapeHTML(department)} doctors">
+              <header class="doctor-department-heading">
+                <div><span class="section-kicker">SPECIALISTS</span><h2>${escapeHTML(department)}</h2></div>
+                <span class="doctor-department-count">${items.length} ${items.length === 1 ? "doctor" : "doctors"}</span>
+              </header>
+              <div class="doctor-department-cards">${items.map(renderDoctorCard).join("")}</div>
+            </section>`).join("");
 
           doctorGrid.querySelectorAll("img[data-kgh-doctor-image]").forEach(image => {
             image.addEventListener("error", () => {
@@ -668,22 +717,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 image.hidden = true;
                 return;
               }
-
               image.dataset.fallbackApplied = "true";
               image.src = "/assets/doctor-placeholder.svg";
             });
           });
-
-          doctorGrid.querySelectorAll("[data-doctor-name]").forEach(link => link.addEventListener("click", () => {
-            const doctorInput = document.getElementById("doctorName");
-            if (doctorInput) doctorInput.value = link.dataset.doctorName || "";
-          }));
         };
         search?.addEventListener("input", renderDoctors);
         departmentFilter?.addEventListener("change", renderDoctors);
         renderDoctors();
       }
-
       if (facilities.length) {
         const grid = document.querySelector("#facilities .facility-grid");
         if (grid) {

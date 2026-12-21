@@ -2704,3 +2704,14 @@ article[id] {
 .doctor-photo-fallback { width:100%;height:265px;display:grid;place-items:center;background:linear-gradient(135deg,#eaf2f9,#dce8f2);color:#62809c;font-size:3.4rem; }
 .kgh-leader-photo .doctor-photo-fallback { height:100%; }
 @media(max-width:600px) { .doctor-photo-fallback { height:290px; } }
+
+/* KGH department-wise doctor directory */
+.doctor-dynamic-grid { display: block; margin-top: 26px; }
+.doctor-department-group + .doctor-department-group { margin-top: 42px; padding-top: 34px; border-top: 1px solid var(--border); }
+.doctor-department-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.doctor-department-heading .section-kicker { display: block; margin-bottom: 7px; }
+.doctor-department-heading h2 { color: var(--secondary); font-size: clamp(1.45rem, 2.7vw, 2rem); line-height: 1.25; margin: 0; }
+.doctor-department-count { display: inline-flex; align-items: center; border-radius: 999px; padding: 8px 13px; background: rgba(58, 158, 187, .10); color: var(--secondary); font-size: .82rem; font-weight: 700; }
+.doctor-department-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 900px) { .doctor-department-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .doctor-department-cards { grid-template-columns: 1fr; gap: 17px; } .doctor-department-group + .doctor-department-group { margin-top: 32px; padding-top: 26px; } }
