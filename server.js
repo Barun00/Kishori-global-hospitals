@@ -1,4 +1,4 @@
-
+﻿
 require("dotenv").config();
 const adminRoutes = require("./routes/admin-routes");
 const publicRoutes = require("./public-routes");
@@ -47,12 +47,10 @@ app.use(express.json({ limit: "20kb" }));
 app.use(express.urlencoded({ extended: true, limit: "20kb" }));
 
 // MySQL-backed session storage
+const { getDatabaseConfig } = require("./db");
+
 const sessionStore = new MySQLStore({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  user: process.env.DB_USER,
-  password: Buffer.from(process.env.DB_PASSWORD_B64, "base64").toString("utf8"),
-  database: process.env.DB_NAME,
+  ...getDatabaseConfig(),
   clearExpired: true,
   checkExpirationInterval: 15 * 60 * 1000,
   expiration: 8 * 60 * 60 * 1000,
@@ -380,3 +378,4 @@ app.use((error, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Kishori Hospital API running on port ${PORT}`);
 });
+
