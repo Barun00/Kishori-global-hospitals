@@ -2715,3 +2715,51 @@ article[id] {
 .doctor-department-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 @media (max-width: 900px) { .doctor-department-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .doctor-department-cards { grid-template-columns: 1fr; gap: 17px; } .doctor-department-group + .doctor-department-group { margin-top: 32px; padding-top: 26px; } }
+/* ---------- MOBILE TOP BAR SPACING FIX ---------- */
+@media (max-width: 540px) {
+  .top-bar {
+    padding: 12px 0;
+    font-size: 11px;
+  }
+
+  .top-bar-inner,
+  .top-bar .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    text-align: center;
+  }
+
+  .top-left,
+  .top-right {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin: 0;
+  }
+
+  .top-bar a,
+  .top-bar span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .top-bar i {
+    flex-shrink: 0;
+    margin-right: 8px;
+  }
+
+  .top-bar .emergency-link {
+    font-weight: 600;
+  }
+}
